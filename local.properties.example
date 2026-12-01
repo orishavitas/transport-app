@@ -1,0 +1,3 @@
+# Copy to local.properties (git-ignored) and fill in.
+# sdk.dir=/path/to/Android/sdk
+MAPS_API_KEY=your_google_maps_api_key
