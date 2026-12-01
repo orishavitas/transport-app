@@ -7,3 +7,12 @@ Android home-screen widget that tells Ori when to leave and which train and bus 
 2. Open this folder in Claude Code and say: "Read CLAUDE.md and start phase 1."
 
 Full specs are in `docs/`.
+
+## Progress
+- [x] Phase 1: scaffold (Gradle, version catalog, secrets plugin, AppContainer)
+- [x] Phase 2: planner core with unit tests (`app/src/test/java/com/ori/commute/planner/`)
+- [ ] Phase 3: Google client
+- [ ] Phase 4: storage + editing UI
+- [ ] Phase 5: Now screen
+- [ ] Phase 6: widget + background
+- [ ] Phase 7: on-device check

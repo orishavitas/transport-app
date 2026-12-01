@@ -68,7 +68,8 @@ Package name: `com.ori.commute` [ASSUMED].
   val lineName: String? = null,       // "125", "Israel Railways"
   val fromStop: String? = null, val toStop: String? = null,
   val headsign: String? = null,
-  val waitBeforeMinutes: Int = 0
+  val waitBeforeMinutes: Int = 0,
+  val walkMinutes: Int = 0            // walking inside a transit leg (PRD edge case: show it)
 )
 @Serializable data class Plan(
   val routeId: String, val leave: Instant, val arrive: Instant,
@@ -183,7 +184,13 @@ plan(route, now):
 ```
 For the "To home" route, leg S is the bus at D, so `pre` is just the walk buffer, and the drive home is computed at the end with traffic for the actual arrival time at B.
 
-If `cands` is empty: Status `NO_SERVICE`. Retry once with departure = next day 05:00 and present that plan with the message "No service now. First option:".
+If `cands` is empty: Status `NO_SERVICE`. Retry with departure = next day 05:00 and present the first plan with the message "No service now. First option:". If that day is also empty, try one more day (so Friday evening reaches Sunday), then give up with "No service found in the next two days."
+
+Implementation notes (`planner/Planner.kt`):
+- DRIVE legs separated only by BUFFER legs form one drive group = one Google request with intermediates.
+- If the first candidate's refined leave time is already past, it is skipped and the later candidates use the refined drive estimate.
+- Candidates are built in parallel batches of 4; building stops once 4 distinct-arrival plans exist.
+- Transit alternatives whose vehicle types don't match the leg are dropped before anything else (`VehicleTypes`).
 
 ## 5. API budget {#api-budget}
 Calls per refresh (To work): 1 drive + up to 3 train + up to 4 bus + 1 refine drive ≈ 9.
